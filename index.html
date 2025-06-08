@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="su">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: Basa Sunda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Earthy Tones -->
+    <!-- Application Structure Plan: This quiz application is designed as a linear, sequential test of knowledge. It presents one question at a time to keep the user focused. Immediate feedback (correct/incorrect status and a detailed explanation) is provided after each answer to reinforce learning instantly. A progress bar and score tracker are always visible to motivate the user and show their standing. The final screen summarizes the performance, offering a clear conclusion to the quiz experience. This structure is optimal for assessment and learning reinforcement. -->
+    <!-- Visualization & Content Choices: 
+        - Quiz Questions -> Goal: Assess Knowledge. -> Viz/Presentation: Multiple-choice questions within styled cards. -> Interaction: User selects an option, which immediately triggers feedback and auto-advances to the next question after a short delay. -> Justification: Creates a faster, more fluid, and highly interactive user experience by removing extra clicks.
+        - Feedback -> Goal: Reinforce Learning. -> Viz/Presentation: A color-coded (green/red) message box that appears below the question, and option buttons change color to reflect correctness. -> Interaction: Displayed automatically after an answer is selected. -> Justification: Provides immediate, clear, and multi-faceted educational feedback.
+        - Progress & Score -> Goal: Motivate & Inform. -> Viz/Presentation: A dynamic progress bar and text display at the top. -> Interaction: Updates automatically after each question. -> Justification: Keeps the user engaged and aware of their performance throughout the quiz.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FBF9F6;
+            color: #3D3D3D;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #A98A71;
+            background-color: #F0EBE5;
+        }
+        .option-btn.correct {
+            background-color: #34A853 !important;
+            color: white !important;
+            border-color: #2a8d45 !important;
+        }
+        .option-btn.incorrect {
+            background-color: #EA4335 !important;
+            color: white !important;
+            border-color: #c5372c !important;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+        .feedback-correct {
+            background-color: #E6F4EA;
+            border-left-color: #34A853;
+        }
+        .feedback-incorrect {
+            background-color: #FCE8E6;
+            border-left-color: #EA4335;
+        }
+        .fade-out {
+            animation: fadeOut 0.5s forwards;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-[#FBF9F6] text-[#3D3D3D]">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl py-12">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#2C2C2C]">Kuis Basa Sunda</h1>
+            <p class="mt-2 text-lg text-[#5A5A5A]">Tes pamahaman anjeun ngeunaan materi anu tos dipelajari!</p>
+        </header>
+
+        <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+            <!-- Progress Bar and Score -->
+            <div id="progress-section" class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <p id="question-counter" class="text-sm font-semibold text-[#A98A71]">Soal 1 ti 20</p>
+                    <p id="score-counter" class="text-sm font-semibold text-[#5A5A5A]">Skor: 0</p>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-[#A98A71] h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-area">
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-6 text-[#2C2C2C]"></h2>
+                <div id="options-container" class="space-y-4">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+            
+            <!-- Feedback Area -->
+            <div id="feedback-area" class="mt-6 p-4 border-l-4 rounded-md" style="display: none;">
+                <h3 id="feedback-title" class="font-bold text-lg mb-1"></h3>
+                <p id="feedback-text"></p>
+            </div>
+        </div>
+
+        <!-- Final Score Screen -->
+        <div id="result-container" class="text-center bg-white p-8 rounded-2xl shadow-lg" style="display: none;">
+            <h2 class="text-3xl font-bold text-[#2C2C2C] mb-4">Kuis Rengse!</h2>
+            <p class="text-lg text-[#5A5A5A] mb-2">Skor ahir anjeun:</p>
+            <p id="final-score" class="text-6xl font-bold text-[#A98A71] mb-6">100</p>
+            <p id="final-summary" class="text-lg text-[#5A5A5A] mb-8"></p>
+            <button id="restart-btn" class="bg-[#A98A71] text-white font-bold py-3 px-8 rounded-lg hover:bg-[#8E6F54] transition-colors">Mimitian deui</p>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizData = [
+                { question: "Gagasan poko atawa inti pasualan anu jadi dadasar carita dina carpon disebut...", options: ["Amanat", "Galur", "Téma", "Latar"], answer: "Téma", explanation: "Téma nyaéta gagasan utama atawa ide poko anu ngajiwaan sakabéh eusi carita." },
+                { question: "Cara pangarang nempatkeun dirina dina carita, naha salaku jalma kahiji atawa katilu, disebut...", options: ["Puseur Sawangan", "Amanat", "Galur", "Palaku"], answer: "Puseur Sawangan", explanation: "Puseur Sawangan (Sudut Pandang) nyaéta posisi pangarang dina nyaritakeun lalakon." },
+                { question: "Dina carpon 'Tukang Korang', naon anu jadi alesan utama Udin mantuan bapana ngala keusik?", options: ["Pikeun jajan", "Pikeun meuli baju seragam", "Pikeun ulin", "Pikeun nabung"], answer: "Pikeun meuli baju seragam", explanation: "Udin miharep tina hasil ngala keusik, manéhna bisa meuli baju seragam sorangan sabab éra ku babaturanana." },
+                { question: "Naon téma utama anu kagambar dina sajak 'Tanah Sunda' karya Ajip Rosidi?", options: ["Kasedih", "Perjuangan", "Cinta ka lemah cai", "Asmara"], answer: "Cinta ka lemah cai", explanation: "Sajak 'Tanah Sunda' écés ngagambarkeun rasa cinta, reueus, jeung betah ka kaéndahan alam tatar Sunda." },
+                { question: "Pupuh anu miboga watek ngadagoan, prihatin, atawa kanyaah nyaéta...", options: ["Sinom", "Kinanti", "Pangkur", "Durma"], answer: "Kinanti", explanation: "Watek pupuh Kinanti ilaharna dipaké pikeun ngagambarkeun rasa nungguan, harepan, prihatin, atawa kanyaah." },
+                { question: "Guru wilangan jeung guru lagu pikeun padalisan kahiji pupuh Sinom nyaéta...", options: ["8a", "8i", "8u", "10i"], answer: "8a", explanation: "Aturan pupuh Sinom dimimitian ku 8 engang anu ditungtungan ku sora vokal 'a' (8a)." },
+                { question: "Hiji pupuh anu boga 4 padalisan kalawan aturan 12i, 6a, 8i, 8a, nyaéta pupuh...", options: ["Pucung", "Mijil", "Maskumambang", "Durma"], answer: "Maskumambang", explanation: "Pupuh Maskumambang miboga watek nalangsa atawa sedih, kalawan aturan guru wilangan jeung lagu 12i, 6a, 8i, 8a." },
+                { question: "Lamun anjeun rék nyarita ka guru, kecap 'dahar' kudu diganti jadi...", options: ["neda", "tuang", "emam", "makan"], answer: "tuang", explanation: "Kecap 'tuang' mangrupa basa lemes keur batur (saluhureun atawa nu dipihormat), sedengkeun 'neda' basa lemes keur sorangan." },
+                { question: "Kecap 'imah' dina basa lemes keur batur nyaéta...", options: ["rorompok", "bumi", "griya", "saung"], answer: "bumi", explanation: "'Bumi' nyaéta basa lemes keur batur, sedengkeun 'rorompok' nyaéta basa lemes keur sorangan." },
+                { question: "Kalimah 'Abdi badé wangsul ti payun' ngagunakeun ragam basa...", options: ["Loma", "Lemes keur batur", "Lemes keur sorangan", "Kasar"], answer: "Lemes keur sorangan", explanation: "Kecap 'wangsul' digunakeun pikeun nuduhkeun yén urang (sorangan) anu rék balik." },
+                { question: "Dina rumus warta 5W+1H, 'Where' nanyakeun ngeunaan...", options: ["Iraha kajadianana", "Saha anu kalibet", "Di mana kajadianana", "Kunaon kajadianana"], answer: "Di mana kajadianana", explanation: "'Where' dina basa Inggris hartina 'di mana', anu nuduhkeun tempat kajadian hiji peristiwa." },
+                { question: "Kalimah 'Dugaan awal nunjukkeun yén ieu téh mangrupa korban mutilasi' dina conto warta kaasup kana...", options: ["Fakta", "Opini", "Data", "Judul"], answer: "Opini", explanation: "Kecap 'dugaan' nunjukkeun yén éta masih kénéh pamadegan atawa spekulasi, can jadi kanyataan anu pasti." },
+                { question: "Harti tina babasan 'amis budi' nyaéta...", options: ["Sora nu halimpu", "Omongan nu amis", "Hérang panon atawa hadé paroman", "Resep kana amis-amis"], answer: "Hérang panon atawa hadé paroman", explanation: "'Amis budi' hartina someah, Hérang panon, tur pikaresepeun pasemonna." },
+                { question: "Jalma anu getol tur daékan dititah disebut...", options: ["Gedé hulu", "Laér gado", "Hampang leungeun", "Hampang birit"], answer: "Hampang birit", explanation: "'Hampang birit' nyaéta babasan pikeun jalma anu henteu kedul, daékan, tur getol dina pagawéan." },
+                { question: "Paribasa 'Cikaracak ninggang batu, laun-laun jadi legok' miboga harti...", options: ["Cai bisa ngancurkeun batu", "Lamun diusahakeun terus-terusan, nu hésé gé bakal hasil", "Kudu sabar dina kahirupan", "Ulah ngalawan ka nu leuwih kuat"], answer: "Lamun diusahakeun terus-terusan, nu hésé gé bakal hasil", explanation: "Ieu paribasa ngandung ajén yén usaha anu leukeun (tekun) bakal ngahasilkeun buahna, sanajan nyanghareupan halangan anu beurat." },
+                { question: "Pupuh anu watekna perang, keuheul, atawa gagah nyaéta...", options: ["Dangdanggula", "Asmarandana", "Pangkur", "Kinanti"], answer: "Pangkur", explanation: "Pupuh Pangkur sering dianggo dina carita-carita perang atawa pikeun ngagambarkeun sumanget anu ngagedur." },
+                { question: "Runtuyan kajadian anu ngawangun hiji carita dina carpon disebut...", options: ["Téma", "Galur", "Latar", "Amanat"], answer: "Galur", explanation: "Galur atawa alur/plot nyaéta runtuyan kajadian ti awal nepi ka ahir anu ngawangun carita." },
+                { question: "Kecap 'gering' dina basa lemes keur ka batur (saluhureun) nyaéta...", options: ["Udur", "Teu damang", "Tipes", "Nyeri"], answer: "Teu damang", explanation: "Kecap 'teu damang' mangrupa basa lemes anu sopan pikeun nyaritakeun batur anu keur gering, sedengkeun 'udur' lemes keur ka sorangan." },
+                { question: "Anu henteu kaasup kana unsur 5W+1H dina warta nyaéta...", options: ["Why", "How", "Whom", "When"], answer: "Whom", explanation: "Rumus baku dina jurnalistik nyaéta 5W (What, Who, Where, When, Why) jeung 1H (How). 'Whom' sanés bagian tina rumus inti." },
+                { question: "Paribasa 'Kudu hadé gogog hadé tagog' ngandung harti...", options: ["Kudu alus anjing piaraanana", "Kudu hadé dina sagalana", "Kudu hadé basa jeung hadé tingkah laku", "Kudu bisa ngahormat ka batur"], answer: "Kudu hadé basa jeung hadé tingkah laku", explanation: "Paribasa ieu mapatahan yén kahadéan hiji jalma katémbong tina cara nyarita (gogog) jeung tingkah polahna (tagog)." }
+            ];
+
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let isAnswered = false;
+
+            const quizContainer = document.getElementById('quiz-container');
+            const resultContainer = document.getElementById('result-container');
+            const questionCounter = document.getElementById('question-counter');
+            const scoreCounter = document.getElementById('score-counter');
+            const progressBar = document.getElementById('progress-bar');
+            const questionArea = document.getElementById('question-area');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+            const restartBtn = document.getElementById('restart-btn');
+
+            function loadQuestion() {
+                isAnswered = false;
+                if (currentQuestionIndex >= quizData.length) {
+                    showResults();
+                    return;
+                }
+                
+                questionArea.classList.remove('fade-out');
+                questionArea.classList.add('fade-in');
+
+                feedbackArea.style.display = 'none';
+
+                const currentQuestion = quizData[currentQuestionIndex];
+                questionText.textContent = currentQuestion.question;
+                optionsContainer.innerHTML = '';
+
+                currentQuestion.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.className = 'option-btn w-full text-left p-4 bg-gray-100 rounded-lg';
+                    button.onclick = () => handleOptionClick(button, option);
+                    optionsContainer.appendChild(button);
+                });
+
+                updateProgress();
+            }
+            
+            function handleOptionClick(button, selectedOption) {
+                if (isAnswered) return;
+                isAnswered = true;
+
+                const currentQuestion = quizData[currentQuestionIndex];
+                const isCorrect = selectedOption === currentQuestion.answer;
+
+                if (isCorrect) {
+                    score += 5;
+                    button.classList.add('correct');
+                    feedbackTitle.textContent = "Leres!";
+                    feedbackArea.className = 'mt-6 p-4 border-l-4 rounded-md feedback-correct';
+                } else {
+                    button.classList.add('incorrect');
+                    feedbackTitle.textContent = "Salah!";
+                    feedbackArea.className = 'mt-6 p-4 border-l-4 rounded-md feedback-incorrect';
+                    
+                    // Highlight the correct answer
+                    const correctOptionBtn = Array.from(optionsContainer.children).find(btn => btn.textContent === currentQuestion.answer);
+                    if(correctOptionBtn) {
+                        correctOptionBtn.classList.add('correct');
+                    }
+                }
+
+                // Disable all buttons
+                Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
+
+                feedbackText.innerHTML = `Jawaban anu bener nyaéta <strong>${currentQuestion.answer}</strong>. <br> ${currentQuestion.explanation}`;
+                feedbackArea.style.display = 'block';
+
+                updateProgress(true);
+
+                setTimeout(() => {
+                     questionArea.classList.add('fade-out');
+                     setTimeout(() => {
+                        currentQuestionIndex++;
+                        loadQuestion();
+                     }, 500);
+                }, 3000); 
+            }
+
+            function updateProgress(answered = false) {
+                questionCounter.textContent = `Soal ${currentQuestionIndex + 1} ti ${quizData.length}`;
+                scoreCounter.textContent = `Skor: ${score}`;
+                let progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+                if(answered){
+                     progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+                }
+                progressBar.style.width = `${progressPercentage}%`;
+            }
+            
+            function showResults() {
+                quizContainer.style.display = 'none';
+                resultContainer.classList.add('fade-in');
+                resultContainer.style.display = 'block';
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-summary').textContent = `Anjeun ngajawab bener ${score / 5} tina ${quizData.length} soal.`;
+            }
+
+            function restartQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                quizContainer.style.display = 'block';
+                resultContainer.style.display = 'none';
+                resultContainer.classList.remove('fade-in');
+                loadQuestion();
+            }
+
+            restartBtn.addEventListener('click', restartQuiz);
+
+            loadQuestion();
+        });
+    </script>
+</body>
+</html>
